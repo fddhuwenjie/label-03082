@@ -29,10 +29,7 @@ public class AuthController {
     }
     
     @PostMapping("/logout")
-    public Result<Void> logout(@RequestHeader(value = "Authorization", required = false) String token) {
-        if (token != null && token.startsWith("Bearer ")) {
-            authService.logout(token.substring(7));
-        }
+    public Result<Void> logout() {
         return Result.success("退出成功", null);
     }
     
@@ -42,15 +39,11 @@ public class AuthController {
             return Result.error(401, "未登录");
         }
         
-        var user = authService.getCurrentUser(token.substring(7));
-        if (user == null) {
-            return Result.error(401, "登录已过期");
+        try {
+            Map<String, Object> userInfo = authService.getUserInfoFromToken(token.substring(7));
+            return Result.success(userInfo);
+        } catch (RuntimeException e) {
+            return Result.error(401, e.getMessage());
         }
-        
-        return Result.success(Map.of(
-            "id", user.getId(),
-            "username", user.getUsername(),
-            "nickname", user.getNickname()
-        ));
     }
 }

@@ -17,7 +17,6 @@ mybatis-plus:
   mapper-locations: classpath*:/mapper/**/*.xml
   configuration:
     map-underscore-to-camel-case: true
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
   global-config:
     db-config:
       id-type: auto
@@ -27,4 +26,9 @@ mybatis-plus:
 
 logging:
   level:
-    com.notebook: debug
+    root: warn
+    com.notebook: info
+
+jwt:
+  secret: ${JWT_SECRET:notebook-jwt-secret-key-2026-must-be-at-least-256-bits}
+  expiration: ${JWT_EXPIRATION:86400000}

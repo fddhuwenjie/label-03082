@@ -81,6 +81,22 @@ body {
   .sidebar-item.active {
     @apply bg-indigo-500/20 text-indigo-300;
   }
+  
+  .tag-item {
+    @apply inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium;
+    @apply border transition-all duration-200;
+  }
+}
+
+.dropdown-enter-active,
+.dropdown-leave-active {
+  transition: all 0.15s ease-out;
+}
+
+.dropdown-enter-from,
+.dropdown-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
 }
 
 .el-message-box {

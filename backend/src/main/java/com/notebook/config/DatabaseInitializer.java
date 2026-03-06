@@ -2,6 +2,8 @@ package com.notebook.config;
 
 import com.notebook.service.AuthService;
 import jakarta.annotation.PostConstruct;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -13,6 +15,8 @@ import java.nio.charset.StandardCharsets;
 
 @Component
 public class DatabaseInitializer {
+
+    private static final Logger log = LoggerFactory.getLogger(DatabaseInitializer.class);
 
     private final JdbcTemplate jdbcTemplate;
 
@@ -46,9 +50,9 @@ public class DatabaseInitializer {
             
             initDefaultUser();
             
-            System.out.println("Database initialized successfully!");
+            log.info("Database initialized successfully");
         } catch (Exception e) {
-            System.err.println("Database initialization failed: " + e.getMessage());
+            log.error("Database initialization failed", e);
         }
     }
     
@@ -62,10 +66,10 @@ public class DatabaseInitializer {
                     "INSERT INTO user (username, password, nickname) VALUES (?, ?, ?)",
                     "user", encryptedPassword, "默认用户"
                 );
-                System.out.println("Default user created: user/123456");
+                log.info("Default user created");
             }
         } catch (Exception e) {
-            System.err.println("Failed to create default user: " + e.getMessage());
+            log.error("Failed to create default user", e);
         }
     }
 }

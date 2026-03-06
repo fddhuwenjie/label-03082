@@ -85,6 +85,7 @@ async function handleRestore(note) {
   ElMessage.success('恢复成功')
   fetchTrash()
   noteStore.fetchStats()
+  noteStore.fetchCategories()
 }
 
 async function handlePermanentDelete(note) {

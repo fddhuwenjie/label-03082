@@ -156,6 +156,7 @@ async function handleArchive(note) {
   ElMessage.success(note.isArchived ? '已取消归档' : '已归档')
   fetchNotes()
   noteStore.fetchStats()
+  noteStore.fetchCategories()
 }
 
 async function handleDelete(note) {
@@ -167,6 +168,7 @@ async function handleDelete(note) {
     ElMessage.success('已移至回收站')
     fetchNotes()
     noteStore.fetchStats()
+    noteStore.fetchCategories()
   } catch (e) {
     if (e !== 'cancel') console.error(e)
   }

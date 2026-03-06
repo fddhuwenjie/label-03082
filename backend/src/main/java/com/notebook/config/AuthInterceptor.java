@@ -2,7 +2,7 @@ package com.notebook.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.notebook.common.Result;
-import com.notebook.service.AuthService;
+import com.notebook.util.JwtUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.stereotype.Component;
@@ -11,11 +11,11 @@ import org.springframework.web.servlet.HandlerInterceptor;
 @Component
 public class AuthInterceptor implements HandlerInterceptor {
     
-    private final AuthService authService;
+    private final JwtUtil jwtUtil;
     private final ObjectMapper objectMapper = new ObjectMapper();
     
-    public AuthInterceptor(AuthService authService) {
-        this.authService = authService;
+    public AuthInterceptor(JwtUtil jwtUtil) {
+        this.jwtUtil = jwtUtil;
     }
     
     @Override
@@ -31,14 +31,20 @@ public class AuthInterceptor implements HandlerInterceptor {
         }
         
         String realToken = token.substring(7);
-        var user = authService.getCurrentUser(realToken);
-        if (user == null) {
-            sendUnauthorized(response, "登录已过期，请重新登录");
+        try {
+            jwtUtil.validateToken(realToken);
+            Long userId = jwtUtil.getUserId(realToken);
+            String username = jwtUtil.getUsername(realToken);
+            String nickname = jwtUtil.getNickname(realToken);
+            
+            request.setAttribute("userId", userId);
+            request.setAttribute("username", username);
+            request.setAttribute("nickname", nickname);
+            return true;
+        } catch (RuntimeException e) {
+            sendUnauthorized(response, e.getMessage());
             return false;
         }
-        
-        request.setAttribute("currentUser", user);
-        return true;
     }
     
     private void sendUnauthorized(HttpServletResponse response, String message) throws Exception {
