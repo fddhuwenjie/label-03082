@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS note (
     title VARCHAR(200) NOT NULL,
     content TEXT,
     category_id INTEGER,
+    user_id INTEGER,
     is_pinned INTEGER DEFAULT 0,
     is_favorited INTEGER DEFAULT 0,
     is_archived INTEGER DEFAULT 0,

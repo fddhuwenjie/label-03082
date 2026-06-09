@@ -3,6 +3,7 @@ package com.notebook.controller;
 import com.notebook.common.Result;
 import com.notebook.entity.Note;
 import com.notebook.service.TrashService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,13 +24,15 @@ public class TrashController {
     }
     
     @PutMapping("/{id}/restore")
-    public Result<Note> restore(@PathVariable Long id) {
-        return Result.success("恢复成功", trashService.restore(id));
+    public Result<Note> restore(@PathVariable Long id, HttpServletRequest request) {
+        Long currentUserId = (Long) request.getAttribute("userId");
+        return Result.success("恢复成功", trashService.restore(id, currentUserId));
     }
     
     @DeleteMapping("/{id}")
-    public Result<Void> permanentDelete(@PathVariable Long id) {
-        trashService.permanentDelete(id);
+    public Result<Void> permanentDelete(@PathVariable Long id, HttpServletRequest request) {
+        Long currentUserId = (Long) request.getAttribute("userId");
+        trashService.permanentDelete(id, currentUserId);
         return Result.success("彻底删除成功", null);
     }
     

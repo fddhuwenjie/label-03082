@@ -18,6 +18,8 @@ public class Note {
     private String content;
     
     private Long categoryId;
+
+    private Long userId;
     
     private Boolean isPinned;
     
