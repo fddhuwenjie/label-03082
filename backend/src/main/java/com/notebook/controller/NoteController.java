@@ -6,6 +6,7 @@ import com.notebook.dto.NoteDTO;
 import com.notebook.dto.NoteQueryDTO;
 import com.notebook.entity.Note;
 import com.notebook.service.NoteService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
@@ -37,8 +38,9 @@ public class NoteController {
     }
     
     @PostMapping
-    public Result<Note> create(@Valid @RequestBody NoteDTO dto) {
-        return Result.success("创建成功", noteService.create(dto));
+    public Result<Note> create(@Valid @RequestBody NoteDTO dto, HttpServletRequest request) {
+        Long currentUserId = (Long) request.getAttribute("userId");
+        return Result.success("创建成功", noteService.create(dto, currentUserId));
     }
     
     @PutMapping("/{id}")
@@ -53,8 +55,9 @@ public class NoteController {
     }
     
     @PostMapping("/batch/delete")
-    public Result<Void> batchDelete(@RequestBody List<Long> ids) {
-        noteService.batchDelete(ids);
+    public Result<Void> batchDelete(@RequestBody List<Long> ids, HttpServletRequest request) {
+        Long currentUserId = (Long) request.getAttribute("userId");
+        noteService.batchDelete(ids, currentUserId);
         return Result.success("批量删除成功", null);
     }
     

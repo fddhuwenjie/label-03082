@@ -85,11 +85,12 @@ public class NoteService {
     }
     
     @Transactional
-    public Note create(NoteDTO dto) {
+    public Note create(NoteDTO dto, Long userId) {
         Note note = new Note();
         note.setTitle(dto.getTitle());
         note.setContent(dto.getContent());
         note.setCategoryId(dto.getCategoryId());
+        note.setUserId(userId);
         note.setIsPinned(false);
         note.setIsFavorited(false);
         note.setIsArchived(false);
@@ -146,8 +147,16 @@ public class NoteService {
     }
     
     @Transactional
-    public void batchDelete(List<Long> ids) {
-        ids.forEach(this::delete);
+    public void batchDelete(List<Long> ids, Long currentUserId) {
+        LambdaQueryWrapper<Note> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(Note::getId, ids)
+               .eq(Note::getUserId, currentUserId);
+        List<Note> ownedNotes = noteMapper.selectList(wrapper);
+        for (Note note : ownedNotes) {
+            note.setIsDeleted(true);
+            note.setDeletedAt(LocalDateTime.now());
+            noteMapper.updateById(note);
+        }
     }
     
     @Transactional
